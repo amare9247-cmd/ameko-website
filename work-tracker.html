@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>የሥራ እቅድ መከታተያ</title>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #0d47a1;
+      --success: #34a853;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 20px 16px 24px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Progress Cards */
+    .progress-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .progress-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+
+    .progress-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .progress-card .percent {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      overflow-x: auto;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Task List */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .task-item {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: transform 0.15s;
+    }
+
+    .task-item:active {
+      transform: scale(0.98);
+    }
+
+    .task-item.completed {
+      opacity: 0.7;
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .checkbox {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .task-item.completed .checkbox {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .checkbox svg {
+      display: none;
+      width: 14px;
+      height: 14px;
+      fill: white;
+    }
+
+    .task-item.completed .checkbox svg {
+      display: block;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px;
+      opacity: 0.7;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Add Task Form */
+    .add-form {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+
+    .add-form label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .add-form input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-form input:focus {
+      border-color: var(--primary);
+    }
+
+    .period-select {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .period-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 8px 4px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .period-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .add-btn:active {
+      opacity: 0.9;
+    }
+
+    /* Footer info */
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1f2937;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>የሥራ እቅድ መከታተያ</h1>
+    <p>ዕለታዊ • ሳምንታዊ • ወርሃዊ • ዓመታዊ</p>
+  </header>
+
+  <div class="container">
+    <!-- Progress Overview -->
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="label">ዛሬ</div>
+        <div class="percent" id="day-percent">0%</div>
+        <div class="progress-bar"><div class="progress-bar-fill" id="day-bar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-card">
+        <div class="label">ይህ ሳምንት</div>
+        <div class="percent" id="week-percent">0%</div>
+        <div class="progress-bar"><div class="progress-bar-fill" id="week-bar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-card">
+        <div class="label">ይህ ወር</div>
+        <div class="percent" id="month-percent">0%</div>
+        <div class="progress-bar"><div class="progress-bar-fill" id="month-bar" style="width:0%"></div></div>
+      </div>
+      <div class="progress-card">
+        <div class="label">ይህ ዓመት</div>
+        <div class="percent" id="year-percent">0%</div>
+        <div class="progress-bar"><div class="progress-bar-fill" id="year-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" data-period="day">ዛሬ</div>
+      <div class="tab" data-period="week">ሳምንት</div>
+      <div class="tab" data-period="month">ወር</div>
+      <div class="tab" data-period="year">ዓመት</div>
+    </div>
+
+    <!-- Task List -->
+    <div class="section-title">
+      <span id="list-title">የዛሬ ሥራዎች</span>
+      <span id="task-count" style="font-size:0.85rem;color:var(--muted)">0/0</span>
+    </div>
+
+    <div class="task-list" id="task-list">
+      <!-- tasks will be rendered here -->
+    </div>
+
+    <!-- Add Task Form -->
+    <div class="add-form">
+      <label>አዲስ ሥራ ጨምር</label>
+      <input type="text" id="task-input" placeholder="ምሳሌ፡ ሪፖርት መጻፍ፣ ስብሰባ መገኘት..." />
+      
+      <label>ለየትኛው ጊዜ?</label>
+      <div class="period-select">
+        <button class="period-btn active" data-value="day">ዛሬ</button>
+        <button class="period-btn" data-value="week">ሳምንት</button>
+        <button class="period-btn" data-value="month">ወር</button>
+        <button class="period-btn" data-value="year">ዓመት</button>
+      </div>
+
+      <button class="add-btn" id="add-btn">+ ሥራ ጨምር</button>
+    </div>
+
+    <div class="footer-note">
+      መረጃዎ በስልክዎ ውስጥ ብቻ ይቀመጣል (LocalStorage)
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ========== Data & State ==========
+    let tasks = JSON.parse(localStorage.getItem('ethioWorkTasks') || '[]');
+    let currentTab = 'day';
+    let selectedPeriod = 'day';
+
+    // ========== Helpers ==========
+    function getToday() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getWeekStart() {
+      const d = new Date();
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday start
+      const monday = new Date(d.setDate(diff));
+      return monday.toISOString().slice(0, 10);
+    }
+
+    function getMonthStart() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+    }
+
+    function getYearStart() {
+      return `${new Date().getFullYear()}-01-01`;
+    }
+
+    function isInPeriod(taskDate, period) {
+      if (period === 'day') return taskDate === getToday();
+      if (period === 'week') return taskDate >= getWeekStart();
+      if (period === 'month') return taskDate >= getMonthStart();
+      if (period === 'year') return taskDate >= getYearStart();
+      return false;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function save() {
+      localStorage.setItem('ethioWorkTasks', JSON.stringify(tasks));
+    }
+
+    // ========== Calculations ==========
+    function calcPercent(period) {
+      const filtered = tasks.filter(t => isInPeriod(t.date, period) && t.period === period);
+      if (filtered.length === 0) return 0;
+      const done = filtered.filter(t => t.done).length;
+      return Math.round((done / filtered.length) * 100);
+    }
+
+    function updateProgress() {
+      ['day', 'week', 'month', 'year'].forEach(p => {
+        const pct = calcPercent(p);
+        document.getElementById(`${p}-percent`).textContent = pct + '%';
+        document.getElementById(`${p}-bar`).style.width = pct + '%';
+      });
+    }
+
+    // ========== Render ==========
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      const filtered = tasks
+        .filter(t => t.period === currentTab && isInPeriod(t.date, currentTab))
+        .sort((a, b) => a.done - b.done);
+
+      const titles = {
+        day: 'የዛሬ ሥራዎች',
+        week: 'የሳምንቱ ሥራዎች',
+        month: 'የወሩ ሥራዎች',
+        year: 'የዓመቱ ሥራዎች'
+      };
+      document.getElementById('list-title').textContent = titles[currentTab];
+
+      const doneCount = filtered.filter(t => t.done).length;
+      document.getElementById('task-count').textContent = `${doneCount}/${filtered.length}`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">እስካሁን ሥራ አልተመዘገበም<br>ከታች አዲስ ሥራ ጨምሩ</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => `
+        <div class="task-item ${t.done ? 'completed' : ''}" data-id="${t.id}">
+          <div class="checkbox" onclick="toggleTask('${t.id}')">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </div>
+          <div class="task-text">${escapeHtml(t.text)}</div>
+          <button class="delete-btn" onclick="deleteTask('${t.id}')">×</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ========== Actions ==========
+    function addTask() {
+      const input = document.getElementById('task-input');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('እባክዎ ሥራውን ይጻፉ');
+        return;
+      }
+
+      const task = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        text: text,
+        period: selectedPeriod,
+        date: getToday(),
+        done: false,
+        createdAt: new Date().toISOString()
+      };
+
+      tasks.push(task);
+      save();
+      input.value = '';
+      updateProgress();
+      renderTasks();
+      showToast('ሥራው ተጨምሯል ✓');
+    }
+
+    function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        save();
+        updateProgress();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+      updateProgress();
+      renderTasks();
+      showToast('ሥራው ተሰርዟል');
+    }
+
+    // ========== Event Listeners ==========
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentTab = tab.dataset.period;
+        renderTasks();
+      });
+    });
+
+    // Period buttons
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPeriod = btn.dataset.value;
+      });
+    });
+
+    // Add button
+    document.getElementById('add-btn').addEventListener('click', addTask);
+
+    // Enter key
+    document.getElementById('task-input').addEventListener('keypress', e => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    // ========== Init ==========
+    updateProgress();
+    renderTasks();
+  </script>
+</body>
+</html>
